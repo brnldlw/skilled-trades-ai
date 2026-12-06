@@ -72,6 +72,19 @@ export async function POST(req: Request) {
       console.error("create-company profile error:", profileError.message);
       return NextResponse.json({ ok: false, error: "Could not set up your profile." }, { status: 500 });
     }
+    // The signup trigger creates a bare free profile, so also grant the trial to
+    // profiles that have never had a trial or a subscription.
+    await supabase.from("profiles")
+      .update({
+        override_tier: "solo",
+        override_expires_at: trialExpiry,
+        override_note: "14-day free trial — auto-granted on signup",
+        subscription_status: "trial",
+      })
+      .eq("id", userId)
+      .eq("subscription_tier", "free")
+      .is("override_tier", null)
+      .is("stripe_subscription_id", null);
 
     const companyId = crypto.randomUUID();
     const normalizedName = companyName.toLowerCase().replace(/\s+/g, " ").trim();

@@ -8,6 +8,7 @@ import { writeFile, readFile, unlink, readdir } from "fs/promises";
 import { tmpdir } from "os";
 import { join } from "path";
 import { promisify } from "util";
+import { consumeAiQuota } from "../../lib/aiQuota";
 
 export const runtime = "nodejs";
 const execFileAsync = promisify(execFile);
@@ -195,11 +196,12 @@ export async function POST(req: NextRequest) {
   try {
     const user = await getAuthedUser();
     if (!user) return NextResponse.json({ error: "Not logged in" }, { status: 401 });
-
     const formData = await req.formData();
     const action = formData.get("action") as string;
 
     if (action === "analyze_form") {
+      const overQuota = await consumeAiQuota(user.id);
+      if (overQuota) return overQuota;
       const file = formData.get("file") as File;
       const formName = (formData.get("formName") as string) || "PM Form";
       if (!file) return NextResponse.json({ error: "No file" }, { status: 400 });
