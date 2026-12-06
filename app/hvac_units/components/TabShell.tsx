@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { useLang } from "../../components/LanguageContext";
 import { t, type TranslationKey } from "../../lib/translations";
 import { LanguageToggle } from "../../components/LanguageContext";
+import { BottomTabBar, TAB_ITEMS as TABS, type TabKey } from "../../components/BottomTabBar";
 
 /*
  * Tab layout for the field page.
@@ -28,7 +29,6 @@ import { LanguageToggle } from "../../components/LanguageContext";
  *   mhvacr:tabstate {tab, step}   broadcast after every change
  */
 
-export type TabKey = "job" | "units" | "tools" | "ai" | "more";
 
 type Launch = { id: string; icon: string; labelKey?: TranslationKey; label?: { en: string; es: string }; words?: string };
 
@@ -56,13 +56,6 @@ const MORE: Launch[] = [
   { id: "expert-hotline", icon: "📞", labelKey: "nav_expert", words: "expert hotline" },
 ];
 
-const TABS: { key: TabKey; icon: string; label: { en: string; es: string } }[] = [
-  { key: "job", icon: "🔧", label: { en: "Job", es: "Trabajo" } },
-  { key: "units", icon: "📋", label: { en: "Units", es: "Equipos" } },
-  { key: "tools", icon: "🧮", label: { en: "Tools", es: "Herram." } },
-  { key: "ai", icon: "🤖", label: { en: "AI", es: "IA" } },
-  { key: "more", icon: "☰", label: { en: "More", es: "Más" } },
-];
 
 const STORE_KEY = "mhvacr_tab_state_v1";
 
@@ -90,6 +83,10 @@ export function TabShell({ rootId }: { rootId: string }) {
         if (s.step >= 1 && s.step <= 5) setStep(s.step);
         if (typeof s.focus === "string" || s.focus === null) setFocus(s.focus);
       }
+    } catch {}
+    try {
+      const q = new URLSearchParams(window.location.search).get("tab");
+      if (q && TABS.some(x => x.key === q)) { setTab(q as TabKey); setFocus(null); }
     } catch {}
     restored.current = true;
   }, []);
@@ -278,26 +275,10 @@ export function TabShell({ rootId }: { rootId: string }) {
       </div>
 
       {/* Bottom tab bar */}
-      <nav
-        data-tab-keep=""
-        aria-label={es ? "Secciones" : "Sections"}
-        style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 880, background: "#0f1f3d", display: "flex", paddingBottom: "env(safe-area-inset-bottom, 0px)", boxShadow: "0 -2px 10px rgba(0,0,0,0.2)" }}
-      >
-        {TABS.map(tb => {
-          const active = tb.key === tab;
-          return (
-            <button
-              key={tb.key}
-              aria-current={active ? "page" : undefined}
-              onClick={() => (tb.key === tab && (tb.key === "tools" || tb.key === "more") ? setFocus(null) : go({ tab: tb.key, focus: null }))}
-              style={{ flex: 1, background: "none", border: "none", color: active ? "#f97316" : "#cbd5e1", padding: "8px 2px 6px", minHeight: 58, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, fontFamily: "inherit" }}
-            >
-              <span style={{ fontSize: 20, lineHeight: 1 }}>{tb.icon}</span>
-              <span style={{ fontSize: 11, fontWeight: active ? 800 : 600 }}>{tb.label[es ? "es" : "en"]}</span>
-            </button>
-          );
-        })}
-      </nav>
+      <BottomTabBar
+        active={tab}
+        onSelect={key => (key === tab && (key === "tools" || key === "more") ? setFocus(null) : go({ tab: key, focus: null }))}
+      />
     </>
   );
 }
