@@ -10,12 +10,13 @@
     "backgroundColor": "#0f1f3d",
     "ios": {
       "bundleIdentifier": "com.myhvacrtool.app",
-      "supportsTablet": true,
+      "supportsTablet": false,
       "infoPlist": {
         "NSCameraUsageDescription": "Used to photograph equipment nameplates, gauges, wiring, and job site conditions for AI-assisted diagnostics.",
         "NSMicrophoneUsageDescription": "Used for voice dictation and to record audio when capturing job walkthrough videos.",
         "NSLocationWhenInUseUsageDescription": "Used to find nearby parts suppliers.",
-        "NSPhotoLibraryUsageDescription": "Used to attach existing photos to a service record."
+        "NSPhotoLibraryUsageDescription": "Used to attach existing photos to a service record.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
