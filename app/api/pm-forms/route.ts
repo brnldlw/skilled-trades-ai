@@ -1,4 +1,4 @@
-import { CLAUDE_MODEL } from "@/app/lib/aiModels";
+import { CLAUDE_MODEL, replyText } from "@/app/lib/aiModels";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
@@ -151,7 +151,7 @@ Use the exact label text from the form. Only include fields you can clearly iden
 
   if (!res.ok) return {};
   const data = await res.json();
-  const text = data.content?.[0]?.text || "";
+  const text = replyText(data);
 
   try {
     const clean = text.replace(/```json|```/g, "").trim();
@@ -189,7 +189,7 @@ async function getFieldLabels(base64Pdf: string): Promise<string[]> {
 
   if (!res.ok) return [];
   const data = await res.json();
-  const text = data.content?.[0]?.text || "";
+  const text = replyText(data);
   return text.split("\n").map((l: string) => l.replace(/^\d+\.\s*/, "").trim()).filter((l: string) => l.length > 1);
 }
 
