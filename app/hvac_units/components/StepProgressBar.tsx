@@ -15,37 +15,24 @@ const STEPS: { num: number; labelKey: TranslationKey; anchor: string }[] = [
 export function StepProgressBar() {
   const { lang } = useLang();
   const [activeStep, setActiveStep] = useState(1);
+  const [onJobTab, setOnJobTab] = useState(true);
 
+  // The Job tab shows one step at a time (see TabShell); follow its state.
   useEffect(() => {
-    const sectionIds = STEPS.map((s) => s.anchor);
-
-    function updateActive() {
-      const navHeight = 52 + 44; // nav + progress bar
-      let current = 1;
-
-      for (const step of STEPS) {
-        const el = document.getElementById(step.anchor);
-        if (!el) continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= navHeight + 60) {
-          current = step.num;
-        }
-      }
-
-      setActiveStep(current);
-    }
-
-    window.addEventListener("scroll", updateActive, { passive: true });
-    updateActive();
-    return () => window.removeEventListener("scroll", updateActive);
+    const onState = (e: Event) => {
+      const d = (e as CustomEvent).detail || {};
+      setOnJobTab(d.tab === "job");
+      if (d.step) setActiveStep(d.step);
+    };
+    window.addEventListener("mhvacr:tabstate", onState);
+    return () => window.removeEventListener("mhvacr:tabstate", onState);
   }, []);
 
-  function goToStep(anchor: string) {
-    const el = document.getElementById(anchor);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+  function goToStep(step: number) {
+    window.dispatchEvent(new CustomEvent("mhvacr:setstep", { detail: { step } }));
   }
+
+  if (!onJobTab) return null;
 
   return (
     <div style={{
@@ -67,7 +54,7 @@ export function StepProgressBar() {
         return (
           <button
             key={step.num}
-            onClick={() => goToStep(step.anchor)}
+            onClick={() => goToStep(step.num)}
             style={{
               flex: 1,
               border: "none",

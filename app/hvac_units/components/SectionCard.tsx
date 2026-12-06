@@ -5,15 +5,19 @@ export function SectionCard({
   right,
   children,
   id,
+  place,
 }: {
   title: string;
   right?: ReactNode;
   children: ReactNode;
   id?: string;
+  /** Where this card lives in the tab layout, e.g. "job:2", "tools", "units ai". See TabShell. */
+  place?: string;
 }) {
   return (
     <div
       id={id}
+      data-place={place}
       style={{
         border: "1px solid #e5e5e5",
         borderRadius: 12,

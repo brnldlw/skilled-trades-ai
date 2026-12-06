@@ -163,8 +163,7 @@ export function NavMenu({ currentPath = "" }: NavMenuProps) {
     const path = parts[0];
     if (hash && window.location.pathname === path) {
       e.preventDefault();
-      const el = document.getElementById(hash);
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      window.dispatchEvent(new CustomEvent("mhvacr:goto", { detail: { id: hash } }));
     }
   }
 
