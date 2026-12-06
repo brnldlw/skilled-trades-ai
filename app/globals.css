@@ -209,3 +209,21 @@ textarea:focus-visible {
 /* ── Safe mobile overflow fix ───────────────────────────────── */
 html, body {
   }
+
+/* ── Phone layout: never wider than the screen ───────────────────
+   Grid and flex children default to min-width:auto, so one wide child
+   (a long label, a button row) stretched its whole grid — and the page —
+   past the screen edge. Let them shrink, and stack the two-column card
+   layouts on phones. Small value tiles (3–4 across) are left as they are. */
+[style*="display: grid"] > *,
+[style*="display:grid"] > * { min-width: 0; }
+
+body { overflow-wrap: break-word; }
+img, video { max-width: 100%; height: auto; }
+
+@media (max-width: 640px) {
+  [style*="grid-template-columns: 1fr 1fr; gap: 12px"],
+  [style*="grid-template-columns: 2fr 1fr 1fr"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
