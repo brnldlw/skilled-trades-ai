@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 // Detects whether the app is running inside an app-store-distributed native
 // shell (Capacitor, a Trusted Web Activity, or an installed PWA reached via
@@ -42,6 +42,9 @@ function detectNativeShell(): boolean {
   } catch {}
 
   const w = window as any;
+  // Our Expo app shell (mobile/App.tsx) runs inside react-native-webview,
+  // which exposes ReactNativeWebView, and also sets __MHVACR_NATIVE__.
+  if (w.ReactNativeWebView || w.__MHVACR_NATIVE__) detected = true;
   if (w.Capacitor?.isNativePlatform?.()) detected = true;
   if (w.navigator?.standalone) detected = true; // iOS Safari / wrapped WebView
   try {
@@ -73,4 +76,11 @@ export function useNativeShell(): boolean {
   const [native, setNative] = useState(false);
   useEffect(() => { setNative(isNativeShell()); }, []);
   return native;
+}
+
+
+/** Renders its children only on the web, never inside the app-store app. */
+export function WebOnly({ children }: { children: ReactNode }) {
+  const native = useNativeShell();
+  return native ? null : children;
 }

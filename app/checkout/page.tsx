@@ -50,8 +50,8 @@ function CheckoutContent() {
       {native && (
         <>
           <div style={{ fontSize: 48, marginBottom: 20 }}>🔧</div>
-          <div style={{ fontSize: 20, fontWeight: 800, color: "#f8fafc", marginBottom: 8 }}>Manage your plan at myhvacrtool.com</div>
-          <div style={{ fontSize: 14, color: "#64748b", maxWidth: 380 }}>Open a browser and visit myhvacrtool.com to subscribe or change your plan.</div>
+          <div style={{ fontSize: 20, fontWeight: 800, color: "#f8fafc", marginBottom: 8 }}>Plan changes aren&apos;t available in the app</div>
+          <div style={{ fontSize: 14, color: "#64748b", maxWidth: 380 }}>Your current plan and features stay the same.</div>
         </>
       )}
       {!native && status === "redirecting" && (

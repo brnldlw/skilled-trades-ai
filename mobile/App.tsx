@@ -12,7 +12,8 @@ import {
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
-import WebView, { type WebViewNavigation } from "react-native-webview";
+import WebView, { type WebViewMessageEvent, type WebViewNavigation } from "react-native-webview";
+import { INJECTED_BRIDGE, deliverScript, pickImages } from "./nativeCamera";
 
 // The live app. `?src=pwa` marks this as an installed/native launch so the
 // web app hides purchase/upgrade UI — see app/lib/nativeShell.ts in the
@@ -67,6 +68,17 @@ function AppShell() {
     }
   }, []);
 
+  // Messages from the web app (see nativeCamera.ts). Currently: photo requests.
+  const onMessage = useCallback((event: WebViewMessageEvent) => {
+    let msg: { type?: string; multiple?: boolean } | null = null;
+    try { msg = JSON.parse(event.nativeEvent.data); } catch { return; }
+    if (msg?.type === "pickImage") {
+      pickImages(!!msg.multiple).then(images => {
+        webviewRef.current?.injectJavaScript(deliverScript(images));
+      });
+    }
+  }, []);
+
   const onLoadEnd = useCallback(() => {
     setReady(true);
     SplashScreen.hideAsync().catch(() => {});
@@ -104,6 +116,9 @@ function AppShell() {
           style={styles.webview}
           onNavigationStateChange={onNavStateChange}
           onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
+          injectedJavaScriptBeforeContentLoaded={INJECTED_BRIDGE}
+          injectedJavaScript={INJECTED_BRIDGE}
+          onMessage={onMessage}
           onLoadEnd={onLoadEnd}
           onError={onError}
           onHttpError={onError}
