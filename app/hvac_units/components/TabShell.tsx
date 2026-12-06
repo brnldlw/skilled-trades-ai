@@ -94,6 +94,7 @@ export function TabShell({ rootId }: { rootId: string }) {
   useEffect(() => {
     if (!restored.current) return;
     try { sessionStorage.setItem(STORE_KEY, JSON.stringify({ tab, step, focus })); } catch {}
+    document.documentElement.setAttribute("data-mhvacr-tab", tab);
     window.dispatchEvent(new CustomEvent("mhvacr:tabstate", { detail: { tab, step } }));
   }, [tab, step, focus]);
 
