@@ -63,7 +63,7 @@ export default function ManagerDashboard() {
   async function loadData() {
     setLoading(true);
     try {
-      const res = await fetch(`/api/manager/jobs?days=${filterDays}`);
+      const res = await fetch(`/api/manager?days=${filterDays}`);
       const data = await res.json();
       if (data.error) setError(data.error);
       else setJobs(data.jobs || []);

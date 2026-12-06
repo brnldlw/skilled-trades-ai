@@ -42,8 +42,9 @@ export async function GET(req: NextRequest) {
       .single();
 
     const isAdmin = profile?.is_admin === true;
-    const isManager = membership?.role === "manager" || 
+    const isManager = membership?.role === "manager" ||
                       membership?.role === "owner" ||
+                      membership?.role === "admin" ||
                       profile?.override_tier === "manager";
 
     if (!isAdmin && !isManager) {
@@ -52,49 +53,53 @@ export async function GET(req: NextRequest) {
       }, { status: 403 });
     }
 
-    const days = parseInt(req.nextUrl.searchParams.get("days") || "30");
+    const days = Math.min(Math.max(parseInt(req.nextUrl.searchParams.get("days") || "30") || 30, 1), 3650);
     const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
 
-    let jobs: any[] = [];
+    // Unit details live on `units` (joined through service_events.unit_id);
+    // tech identity comes from `profiles`.
+    let query = supabase
+      .from("service_events")
+      .select(`
+        id, created_at, service_date, user_id, company_id,
+        symptom, final_confirmed_cause, actual_fix_performed, parts_replaced,
+        outcome_status, callback_occurred,
+        units ( customer_name, site_name, equipment_type, manufacturer, model )
+      `)
+      .gte("created_at", since)
+      .order("created_at", { ascending: false })
+      .limit(1000);
 
-    if (isAdmin) {
-      // Admins see all service events
-      const { data } = await supabase
-        .from("service_events")
-        .select(`
-          id, created_at, service_date,
-          tech_name, tech_email,
-          customer_name, site_name,
-          equipment_type, manufacturer, model,
-          symptom, final_confirmed_cause,
-          actual_fix_performed, parts_replaced,
-          outcome_status, callback_occurred,
-          user_id, company_id
-        `)
-        .gte("created_at", since)
-        .order("created_at", { ascending: false })
-        .limit(1000);
-      jobs = data || [];
-    } else if (membership?.company_id) {
-      // Managers see only their company's events
-      const { data } = await supabase
-        .from("service_events")
-        .select(`
-          id, created_at, service_date,
-          tech_name, tech_email,
-          customer_name, site_name,
-          equipment_type, manufacturer, model,
-          symptom, final_confirmed_cause,
-          actual_fix_performed, parts_replaced,
-          outcome_status, callback_occurred,
-          user_id, company_id
-        `)
-        .eq("company_id", membership.company_id)
-        .gte("created_at", since)
-        .order("created_at", { ascending: false })
-        .limit(1000);
-      jobs = data || [];
+    if (!isAdmin) {
+      if (!membership?.company_id) return NextResponse.json({ jobs: [], showTechIdentity: true });
+      query = query.eq("company_id", membership.company_id);
     }
+
+    const { data: rows, error: rowsError } = await query;
+    if (rowsError) throw rowsError;
+
+    const userIds = Array.from(new Set((rows || []).map((r: any) => r.user_id).filter(Boolean)));
+    const emails: Record<string, string> = {};
+    if (userIds.length) {
+      const { data: people } = await supabase.from("profiles").select("id, email").in("id", userIds);
+      for (const p of people || []) emails[p.id] = p.email || "";
+    }
+
+    const jobs = (rows || []).map((r: any) => {
+      const unit = Array.isArray(r.units) ? r.units[0] : r.units;
+      const email = emails[r.user_id] || "";
+      return {
+        id: r.id, created_at: r.created_at, service_date: r.service_date,
+        user_id: r.user_id, company_id: r.company_id,
+        tech_email: email, tech_name: email ? email.split("@")[0] : "",
+        customer_name: unit?.customer_name ?? null, site_name: unit?.site_name ?? null,
+        equipment_type: unit?.equipment_type ?? null, manufacturer: unit?.manufacturer ?? null,
+        model: unit?.model ?? null,
+        symptom: r.symptom, final_confirmed_cause: r.final_confirmed_cause,
+        actual_fix_performed: r.actual_fix_performed, parts_replaced: r.parts_replaced,
+        outcome_status: r.outcome_status, callback_occurred: r.callback_occurred,
+      };
+    });
 
     // Get company's tech identity setting
     let showTechIdentity = true;
