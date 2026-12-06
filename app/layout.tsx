@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ServiceWorkerRegistration } from "./components/ServiceWorkerRegistration";
 import { LanguageProvider, FloatingLanguageToggle } from "./components/LanguageContext";
+import { AiConsentGate } from "./components/AiConsentGate";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -60,6 +61,7 @@ export default function RootLayout({
         <LanguageProvider>
           {children}
           <FloatingLanguageToggle />
+          <AiConsentGate />
         </LanguageProvider>
       </body>
     </html>

@@ -3,7 +3,7 @@ export const metadata = {
   description: "Privacy Policy for My HVAC/R Tool.",
 };
 
-const LAST_UPDATED = "July 29, 2026";
+const LAST_UPDATED = "December 6, 2026";
 
 const styles = {
   page: {
@@ -114,6 +114,9 @@ export default function PrivacyPolicyPage() {
             models. AI-generated output is provided for informational purposes only and should always be verified against your own
             professional judgment, manufacturer specifications, and applicable codes — see our{" "}
             <a href="/terms" style={styles.a}>Terms of Service</a> for important disclaimers.</p>
+          <p style={styles.p}><strong style={styles.strong}>Your permission comes first.</strong> Nothing is sent to these AI providers
+            until you agree on the in-app &ldquo;Allow AI data sharing?&rdquo; screen. If you decline, the AI features stay off and the rest of
+            the Service keeps working. You can turn AI data sharing on or off at any time from the app menu (&ldquo;AI data sharing&rdquo;).</p>
 
           <h2 style={styles.h2}>4. Third-Party Service Providers</h2>
           <p style={styles.p}>We share information with the following categories of service providers, each of whom is contractually or
@@ -140,6 +143,8 @@ export default function PrivacyPolicyPage() {
             where we are required to retain it for legal, tax, or billing-record purposes.</p>
 
           <h2 style={styles.h2}>7. Your Rights and Choices</h2>
+          <p style={styles.p}><strong style={styles.strong}>Delete your account in the app:</strong> open the side menu and tap
+            &ldquo;Delete account.&rdquo; This permanently deletes your account and cancels any subscription.</p>
           <p style={styles.p}>You can review and update most of your account and job information directly within the Service. To request
             access to, correction of, or deletion of your personal data, or to close your account, contact us at{" "}
             <a href="mailto:support@myhvacrtool.com" style={styles.a}>support@myhvacrtool.com</a>. Depending on where you live, you may have

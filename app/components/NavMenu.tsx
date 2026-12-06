@@ -62,6 +62,7 @@ function getNavSections(lang: import("../lib/translations").Language, native = f
       { label: tt("nav_parts_manuals_assist"), href: "/hvac_units#parts-manuals", icon: "📖" },
       { label: tt("nav_learning"), href: "/hvac_units#learning-hub", icon: "📚" },
       { label: tt("nav_contact_support"), href: "mailto:support@myhvacrtool.com", icon: "✉️" },
+      { label: lang === "es" ? "Datos con IA" : "AI data sharing", href: "#ai-data-sharing", icon: "🤖" },
     ],
   },
   {
@@ -152,6 +153,11 @@ export function NavMenu({ currentPath = "" }: NavMenuProps) {
 
   function handleNavClick(e: React.MouseEvent<HTMLAnchorElement>, href: string) {
     setOpen(false);
+    if (href === "#ai-data-sharing") {
+      e.preventDefault();
+      window.dispatchEvent(new Event("mhvacr:open-ai-consent"));
+      return;
+    }
     const parts = href.split("#");
     const hash = parts[1];
     const path = parts[0];
