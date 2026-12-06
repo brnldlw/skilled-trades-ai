@@ -8,6 +8,7 @@ import {
   type UnitRow,
   type ServiceEventRow,
 } from "./lib/supabase/work-orders";
+import { BottomTabBar } from "./components/BottomTabBar";
 import { NavMenu } from "./components/NavMenu";
 import { FailurePredictionDashboard } from "./components/FailurePredictionDashboard";
 import { useSubscription } from "./hvac_units/hooks/useSubscription";
@@ -208,7 +209,8 @@ export default function DashboardPage() {
   return (
     <div style={{ fontFamily: "system-ui, sans-serif", background: "#f4f7fb", minHeight: "100vh" }}>
       <NavMenu currentPath="/" />
-      <div style={{ paddingTop: 52 }}>
+      <BottomTabBar active={null} />
+      <div style={{ paddingTop: 52, paddingBottom: "calc(80px + env(safe-area-inset-bottom, 0px))" }}>
         <div style={{ background: "linear-gradient(135deg, #0f1f3d 0%, #1e3a5f 100%)", padding: "24px 20px 28px", color: "#fff" }}>
           <div style={{ maxWidth: 680, margin: "0 auto" }}>
             <div style={{ fontSize: 13, color: "rgba(255,255,255,0.5)", marginBottom: 4 }}>{new Date().toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })}</div>

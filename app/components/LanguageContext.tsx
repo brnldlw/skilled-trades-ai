@@ -48,8 +48,9 @@ export function FloatingLanguageToggle() {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   if (!mounted) return null;
-  // On the field page the switch lives in the More tab (it covered the step bar).
-  if (pathname.startsWith("/hvac_units")) return null;
+  // Signed-in pages have it in the side menu and the More tab; floating, it
+  // covered the step bar and the dashboard search.
+  if (!["/auth", "/privacy", "/terms"].includes(pathname)) return null;
 
   return (
     <div style={{ position: "fixed" as const, top: 60, right: 12, zIndex: 9990, display: "flex", background: "#1e293b", borderRadius: 50, padding: "3px", boxShadow: "0 2px 12px rgba(0,0,0,0.3)", border: "1px solid rgba(255,255,255,0.12)" }}>

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useNativeShell } from "../lib/nativeShell";
+import { LanguageToggle } from "./LanguageContext";
 import { createClient } from "../lib/supabase/client";
 import { useLang } from "./LanguageContext";
 import { t } from "../lib/translations";
@@ -269,6 +270,9 @@ export function NavMenu({ currentPath = "" }: NavMenuProps) {
         <div style={{ flex: 1 }} />
 
         <div style={{ padding: "12px 16px 20px", borderTop: "1px solid rgba(255,255,255,0.08)", flexShrink: 0 }}>
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>
+            <LanguageToggle />
+          </div>
           <div style={{ display: "flex", justifyContent: "center", gap: 14, marginBottom: 8, fontSize: 11 }}>
             <a href="/privacy" style={{ color: "rgba(255,255,255,0.35)", textDecoration: "none" }}>{t("nav_privacy_policy", lang)}</a>
             <a href="/terms" style={{ color: "rgba(255,255,255,0.35)", textDecoration: "none" }}>{t("nav_terms_of_service", lang)}</a>
