@@ -113,6 +113,7 @@ import { ExpertHotline } from "./components/ExpertHotline";
 import { FailurePredictionDashboard } from "../components/FailurePredictionDashboard";
 
 import { StepProgressBar } from "./components/StepProgressBar";
+import { TabShell } from "./components/TabShell";
 import { OnboardingTour } from "./components/OnboardingTour";
 import { useLang, type Language } from "../components/LanguageContext";
 import { t, type TranslationKey } from "../lib/translations";
@@ -1544,6 +1545,11 @@ export default function HVACUnitsPage() {
 
   const [showUnitLibrary, setShowUnitLibrary] = useState(false);
 const [showSavedUnitHistory, setShowSavedUnitHistory] = useState(false);
+useEffect(() => {
+  const onTab = (e: Event) => { if ((e as CustomEvent).detail?.tab === "units") setShowSavedUnitHistory(true); };
+  window.addEventListener("mhvacr:tabstate", onTab);
+  return () => window.removeEventListener("mhvacr:tabstate", onTab);
+}, []);
   const [unitLibrarySearch, setUnitLibrarySearch] = useState("");
   const [unitLibraryMode, setUnitLibraryMode] = useState<"recent" | "all">("recent");
   const [unitLibraryDateFrom, setUnitLibraryDateFrom] = useState("");
@@ -7381,7 +7387,8 @@ return (
     <OnboardingTour />
     <TrialBanner />
     <StepProgressBar />
-  <div style={{ padding: "12px 14px 48px", maxWidth: 820, margin: "0 auto" }}>
+  <div id="mhvacr-main" style={{ padding: "12px 14px calc(96px + env(safe-area-inset-bottom, 0px))", maxWidth: 820, margin: "0 auto" }}>
+    <TabShell rootId="mhvacr-main" />
       <h1 style={{ fontSize: 22, fontWeight: 900, color: "#0f1f3d", marginBottom: 4 }}>
         {t("app_title", lang)}
       </h1>
@@ -7717,7 +7724,7 @@ return (
   );
 })()}
 {!historicalEntryMode ? (
-      <div style={{ marginTop: 10 }}>
+      <div id="company-admin" data-place="more" style={{ marginTop: 10 }}>
         <CompanyAdminPanel />
       </div>
       ) : null}
@@ -7731,7 +7738,7 @@ return (
         }}
       >
       <div style={{ marginTop: 10 }}>
-        <SectionCard title={t("card_title_historical_entry_mode", lang)}>
+        <SectionCard place="more" id="historical-entry" title={t("card_title_historical_entry_mode", lang)}>
           <HistoricalEntryModeToggle
             enabled={historicalEntryMode}
             onToggle={() => setHistoricalEntryMode((v) => !v)}
@@ -7740,12 +7747,12 @@ return (
       </div>
 
         <div style={{ marginTop: 10 }}>
-          <SectionCard title={t("card_title_help_quick_start", lang)}>
+          <SectionCard place="more" id="quick-start" title={t("card_title_help_quick_start", lang)}>
             <HelpQuickStart />
           </SectionCard>
         </div>
 
-        <SectionCard title={t("intake_title", lang)} id="new-job">
+        <SectionCard place="job:1" title={t("intake_title", lang)} id="new-job">
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
             <div>
               <label style={{ fontWeight: 900 }}>{t("job_form_customer", lang)}</label>
@@ -7797,7 +7804,7 @@ return (
 
           
 {/* system-structure-ui-v2 */}
-<div
+<div data-place="job:1"
   style={{
     marginTop: 12,
     border: "1px solid #d7d7d7",
@@ -8218,7 +8225,7 @@ return (
             marginTop: 16,
           }}
         >
-          <SectionCard title={t("clu_title", lang)}>
+          <SectionCard place="job" title={t("clu_title", lang)}>
             <CurrentLoadedUnit
               currentLoadedUnitId={currentLoadedUnitId}
               customerName={customerName}
@@ -8234,7 +8241,7 @@ return (
 
       {/* affected-component-ui-v1 */}
       <div style={{ marginTop: 10 }}>
-        <SectionCard title={t("affected_component_title", lang)}>
+        <SectionCard place="job:1" title={t("affected_component_title", lang)}>
           <AffectedComponentSelect
             options={getAffectedComponentOptions()}
             affectedComponentId={affectedComponentId}
@@ -8250,7 +8257,7 @@ return (
 
                                           
       {/* step-wrappers-page-reflow-v1-step-4 */}
-      <div style={{ marginTop: 16 }}>
+      <div data-place="job:4" style={{ marginTop: 16 }}>
         <div
           style={{
             border: "1px solid #dfe7f3",
@@ -8270,7 +8277,7 @@ return (
 
 {/* repair-execution-assist-v1 */}
       <div style={{ marginTop: 10 }}>
-        <SectionCard title={t("repair_execution_title", lang)}>
+        <SectionCard place="job:4" title={t("repair_execution_title", lang)}>
           <SmallHint>
             {t("repair_execution_hint", lang)}
           </SmallHint>
@@ -8281,7 +8288,7 @@ return (
 
 {/* part-verification-checklist-v1 */}
       <div style={{ marginTop: 10 }}>
-        <SectionCard title={t("part_verification_title", lang)}>
+        <SectionCard place="job:4" title={t("part_verification_title", lang)}>
           <SmallHint>
             {t("part_verification_hint", lang)}
           </SmallHint>
@@ -8311,7 +8318,7 @@ return (
             
       {/* failure-prediction-v1 */}
       <div style={{ marginTop: 10 }}>
-        <SectionCard title={t("card_title_fleet_failure_prediction", lang)} id="failure-prediction">
+        <SectionCard place="units" title={t("card_title_fleet_failure_prediction", lang)} id="failure-prediction">
           <SmallHint>
             {t("card_hint_fleet_failure_prediction", lang)}
           </SmallHint>
@@ -8323,7 +8330,7 @@ return (
 
 {/* learning-hub-v1 */}
       <div style={{ marginTop: 10 }}>
-        <SectionCard title={t("card_title_learning_hub", lang)} id="learning-hub">
+        <SectionCard place="more" title={t("card_title_learning_hub", lang)} id="learning-hub">
           <SmallHint>
             {t("card_hint_learning_hub", lang)}
           </SmallHint>
@@ -8339,7 +8346,7 @@ return (
 
 {/* refrigerant-log-v1 */}
       <div style={{ marginTop: 10 }}>
-        <SectionCard title={t("card_title_refrigerant_log", lang)} id="refrigerant-log">
+        <SectionCard place="more" title={t("card_title_refrigerant_log", lang)} id="refrigerant-log">
           <SmallHint>
             {t("card_hint_refrigerant_log", lang)}
           </SmallHint>
@@ -8366,7 +8373,7 @@ return (
       </div>
 
 {/* step-wrappers-page-reflow-v1-step-5 */}
-      <div style={{ marginTop: 16 }}>
+      <div data-place="job:5" style={{ marginTop: 16 }}>
         <div
           style={{
             border: "1px solid #dfe7f3",
@@ -8386,7 +8393,7 @@ return (
 
 {/* customer-report-v1 */}
       <div style={{ marginTop: 10 }}>
-        <SectionCard title={`📄 ${t("customer_report_section_title", lang)}`} id="customer-report">
+        <SectionCard place="job:5" title={`📄 ${t("customer_report_section_title", lang)}`} id="customer-report">
           <SmallHint>
             {t("customer_report_hint", lang)}
           </SmallHint>
@@ -8422,7 +8429,7 @@ return (
 
 {/* callback-prevention-checklist-v1 */}
       <div style={{ marginTop: 10 }}>
-        <SectionCard title={`✅ ${t("callback_checklist_section_title", lang)}`} id="callback-checklist">
+        <SectionCard place="job:5" title={`✅ ${t("callback_checklist_section_title", lang)}`} id="callback-checklist">
           <SmallHint>
             {t("callback_checklist_hint", lang)}
           </SmallHint>
@@ -8441,7 +8448,7 @@ return (
 
 {/* parts-lookup-v1 */}
       <div style={{ marginTop: 10 }}>
-        <SectionCard title={t("card_title_parts_lookup", lang)} id="parts-lookup">
+        <SectionCard place="tools" title={t("card_title_parts_lookup", lang)} id="parts-lookup">
           <SmallHint>
             {t("card_hint_parts_lookup", lang)}
           </SmallHint>
@@ -8459,7 +8466,7 @@ return (
 
 {/* suggested-follow-up-watchlist-v1 */}
       <div style={{ marginTop: 10 }}>
-        <SectionCard title={t("followup_watchlist_title", lang)}>
+        <SectionCard place="job:5" title={t("followup_watchlist_title", lang)}>
           <SmallHint>
             {t("followup_watchlist_hint", lang)}
           </SmallHint>
@@ -8474,7 +8481,7 @@ return (
 
 {/* verification-outcome-repair-commit-v1 */}
       <div style={{ marginTop: 10 }}>
-        <SectionCard title={t("verification_outcome_title", lang)}>
+        <SectionCard place="job:5" title={t("verification_outcome_title", lang)}>
           <SmallHint>
             {t("verification_outcome_hint", lang)}
           </SmallHint>
@@ -8494,7 +8501,7 @@ return (
 {/* suggested-parts-to-verify-v1 */}
       
       {/* top-measurements-observations-block-v1 */}
-      <div style={{ marginTop: 16 }}>
+      <div data-place="job:2" style={{ marginTop: 16 }}>
         <div
           style={{
             border: "1px solid #dfe7f3",
@@ -8636,7 +8643,7 @@ return (
           }}
         />
       </div>
-      <SectionCard title={t("measurements_title", lang)} id="measurements">
+      <SectionCard place="job:2" title={t("measurements_title", lang)} id="measurements">
           <MeasurementsObservations
             equipmentType={equipmentType}
             measurementOptions={measurementOptions}
@@ -8657,7 +8664,7 @@ return (
           />
         </SectionCard>
 
-<SectionCard title={t("nav_parts_manuals_assist", lang)} id="parts-manuals">
+<SectionCard place="tools" title={t("nav_parts_manuals_assist", lang)} id="parts-manuals">
             <PartsManualsAssist equipmentType={equipmentType} serviceHistory={unitServiceTimeline} />
           </SectionCard>
           
@@ -8669,7 +8676,7 @@ return (
           gap: 12,
         }}
       >
-        <SectionCard
+        <SectionCard place="job:2"
           title={t("gpr_title", lang)}
           right={<PillButton text={t("btn_choose_gauge_photo", lang)} onClick={() => gaugeInputRef.current?.click()} />}
         >
@@ -8782,13 +8789,13 @@ return (
           )}
         </SectionCard>
 
-        <SectionCard title={t("pt_chart_intelligence_title", lang)}>
+        <SectionCard place="job:3" title={t("pt_chart_intelligence_title", lang)}>
           <PtChartChargeDiagnosis chargeAnalysis={chargeAnalysis} />
         </SectionCard>
       </div>
 
            <div style={{ marginTop: 10 }}>
-        <SectionCard title={t("airflow_intelligence_title", lang)}>
+        <SectionCard place="job:3" title={t("airflow_intelligence_title", lang)}>
           <AirflowIntelligence airflowAnalysis={airflowAnalysis} />
         </SectionCard>
       </div>
@@ -8803,18 +8810,18 @@ return (
       >
 
         <div style={{ marginTop: 10 }}>
-  <SectionCard title={t("defrost_intelligence_title", lang)}>
+  <SectionCard place="job:3" title={t("defrost_intelligence_title", lang)}>
     <DefrostIntelligence defrostAnalysis={defrostAnalysis} />
   </SectionCard>
 </div>
 
 <div style={{ marginTop: 10 }}>
-  <SectionCard title={t("defrost_repair_guidance_title", lang)}>
+  <SectionCard place="job:4" title={t("defrost_repair_guidance_title", lang)}>
     <DefrostRepairGuidance guidance={defrostRepairGuidance} />
   </SectionCard>
 </div>
 
-   <SectionCard
+   <SectionCard place="ai job:3"
           title={t("pd_title", lang)}
           id="photo-diagnose"
           right={<PillButton text={t("btn_choose_photo", lang)} onClick={() => photoInputRef.current?.click()} />}
@@ -8889,7 +8896,7 @@ return (
         </SectionCard>
 
 {/* step-wrappers-page-reflow-v1-step-3 */}
-      <div style={{ marginTop: 16 }}>
+      <div data-place="job:3" style={{ marginTop: 16 }}>
         <div
           style={{
             border: "1px solid #dfe7f3",
@@ -8909,7 +8916,7 @@ return (
 
       {/* AI Diagnosis Assistant */}
       <div style={{ marginTop: 10 }}>
-        <SectionCard title={`🤖 ${t("ai_assistant_title", lang)}`} id="ai-chat">
+        <SectionCard place="ai job:3" title={`🤖 ${t("ai_assistant_title", lang)}`} id="ai-chat">
           <SmallHint>
             {t("ai_chat_full_hint", lang)}
           </SmallHint>
@@ -8962,7 +8969,7 @@ return (
 
       {/* HVAC Calculators */}
       <div style={{ marginTop: 10 }}>
-        <SectionCard title={t("card_title_hvac_calculators", lang)} id="calculators">
+        <SectionCard place="tools" title={t("card_title_hvac_calculators", lang)} id="calculators">
           <SmallHint>
             {t("card_hint_hvac_calculators", lang)}
           </SmallHint>
@@ -9002,7 +9009,7 @@ return (
 
 {/* belt-reference-v1 */}
       <div style={{ marginTop: 10 }}>
-        <SectionCard title={t("card_title_belt_reference", lang)} id="belt-reference">
+        <SectionCard place="tools" title={t("card_title_belt_reference", lang)} id="belt-reference">
           <SmallHint>
             {t("card_hint_belt_reference", lang)}
           </SmallHint>
@@ -9014,7 +9021,7 @@ return (
 
 {/* parts-reference-hub-v1 */}
       <div style={{ marginTop: 10 }}>
-        <SectionCard title={t("card_title_parts_reference", lang)} id="parts-reference">
+        <SectionCard place="tools" title={t("card_title_parts_reference", lang)} id="parts-reference">
           <SmallHint>
             {t("card_hint_parts_reference", lang)}
           </SmallHint>
@@ -9026,7 +9033,7 @@ return (
 
 {/* filter-reference-v1 */}
       <div style={{ marginTop: 10 }}>
-        <SectionCard title={t("card_title_filter_reference", lang)} id="filter-reference">
+        <SectionCard place="tools" title={t("card_title_filter_reference", lang)} id="filter-reference">
           <SmallHint>
             {t("card_hint_filter_reference", lang)}
           </SmallHint>
@@ -9038,7 +9045,7 @@ return (
 
 {/* refrigerant-reference-v1 */}
       <div style={{ marginTop: 10 }}>
-        <SectionCard title={t("card_title_refrigerant_reference", lang)} id="refrigerant-reference">
+        <SectionCard place="tools" title={t("card_title_refrigerant_reference", lang)} id="refrigerant-reference">
           <SmallHint>
             {t("card_hint_refrigerant_reference", lang)}
           </SmallHint>
@@ -9050,7 +9057,7 @@ return (
 
 {/* wiring-reference-v1 */}
       <div style={{ marginTop: 10 }}>
-        <SectionCard title={t("card_title_wiring_reference", lang)} id="wiring-reference">
+        <SectionCard place="tools" title={t("card_title_wiring_reference", lang)} id="wiring-reference">
           <SmallHint>
             {t("card_hint_wiring_reference", lang)}
           </SmallHint>
@@ -9062,7 +9069,7 @@ return (
 
 {/* pm-form-filler-v1 */}
       <div style={{ marginTop: 10 }}>
-        <SectionCard title={t("card_title_pm_form_filler", lang)} id="pm-forms">
+        <SectionCard place="more" title={t("card_title_pm_form_filler", lang)} id="pm-forms">
           <SmallHint>
             {t("card_hint_pm_form_filler", lang)}
           </SmallHint>
@@ -9080,7 +9087,7 @@ return (
 
 {/* estimator-section-v1 */}
       <div style={{ marginTop: 10 }}>
-        <SectionCard title={t("card_title_estimator", lang)} id="estimator">
+        <SectionCard place="more" title={t("card_title_estimator", lang)} id="estimator">
           <SmallHint>
             {t("card_hint_estimator", lang)}
           </SmallHint>
@@ -9097,7 +9104,7 @@ return (
       {/* expert-hotline-v1 */}
       <WebOnly>
       <div style={{ marginTop: 10 }}>
-        <SectionCard title={t("card_title_expert_hotline", lang)} id="expert-hotline">
+        <SectionCard place="more" title={t("card_title_expert_hotline", lang)} id="expert-hotline">
           <SmallHint>
             {t("card_hint_expert_hotline", lang)}
           </SmallHint>
@@ -9110,7 +9117,7 @@ return (
 
 {/* repair-decision-panel-v2 */}
       <div style={{ marginTop: 10 }}>
-        <SectionCard title={t("repair_decision_title", lang)} id="repair">
+        <SectionCard place="job:4" title={t("repair_decision_title", lang)} id="repair">
           <SmallHint>
             {t("repair_decision_hint", lang)}
           </SmallHint>
@@ -9130,7 +9137,7 @@ return (
 
 {/* guided-next-test-engine-v2 */}
       <div style={{ marginTop: 10 }}>
-        <SectionCard title={t("guided_next_test_title", lang)} id="guided-diagnosis">
+        <SectionCard place="job:3" title={t("guided_next_test_title", lang)} id="guided-diagnosis">
           <SmallHint>
             {t("guided_next_test_hint", lang)}
           </SmallHint>
@@ -9222,7 +9229,7 @@ return (
       </div>
 
         <div style={{ marginTop: 10 }}>
-        <SectionCard title={t("suggested_parts_title", lang)}>
+        <SectionCard place="job:4" title={t("suggested_parts_title", lang)}>
           <SmallHint>
             {t("suggested_parts_hint", lang)}
           </SmallHint>
@@ -9345,7 +9352,7 @@ return (
       </div>
 
       {/* step-wrappers-page-reflow-v1-step-6 */}
-      <div style={{ marginTop: 16 }}>
+      <div data-place="job:3" style={{ marginTop: 16 }}>
         <div
           style={{
             border: "1px solid #f0e6c8",
@@ -9364,7 +9371,7 @@ return (
       </div>
 
 {/* failure-dashboard-toggle-only-v1 */}
-      <div style={{ marginTop: 16 }}>
+      <div data-place="units" style={{ marginTop: 16 }}>
         <div
           style={{
             display: "flex",
@@ -9398,7 +9405,7 @@ return (
         </div>
 
         {showFailureDashboard ? (
-          <SectionCard title={t("fid_title", lang)}>
+          <SectionCard place="units" title={t("fid_title", lang)}>
             <SmallHint>
               {t("fid_hint", lang)}
             </SmallHint>
@@ -9538,7 +9545,7 @@ return (
         ) : null}
       </div>
 
-<div style={{ marginTop: 16, display: showSavedUnitHistory ? "block" : "none" }}>
+<div data-place="units" style={{ marginTop: 16, display: showSavedUnitHistory ? "block" : "none" }}>
   {/* system-health-score-v1 */}
 {unitServiceTimeline.length > 0 && (() => {
   const __healthResult = calcSystemHealthScore(unitServiceTimeline, undefined, lang);
@@ -9551,7 +9558,7 @@ return (
     </div>
   );
 })()}
-<SectionCard title={t("card_title_unit_service_timeline", lang)}>
+<SectionCard place="units" title={t("card_title_unit_service_timeline", lang)}>
     <UnitServiceTimeline
       loading={unitServiceTimelineLoading}
       events={unitServiceTimeline}
@@ -9563,9 +9570,9 @@ return (
     />
   </SectionCard>
 </div>
-      <div style={{ marginTop: 16, display: showSavedUnitHistory ? "block" : "none" }}>
+      <div data-place="units" style={{ marginTop: 16, display: showSavedUnitHistory ? "block" : "none" }}>
 
-        <SectionCard title={t("card_title_saved_unit_history", lang)} id="unit-library" right={<Badge text={t("badge_saved_count", lang).replace("{count}", String(savedUnits.length))} />}>
+        <SectionCard place="units" title={t("card_title_saved_unit_history", lang)} id="unit-library" right={<Badge text={t("badge_saved_count", lang).replace("{count}", String(savedUnits.length))} />}>
           <SavedUnitHistory
             savedUnits={savedUnits}
             onLoadUnit={loadUnit}
@@ -9669,7 +9676,7 @@ return (
 
           
           {/* top-identify-equipment-block-v1 */}
-          <div style={{ gridColumn: "1 / -1", marginTop: 16 }}>
+          <div data-place="job:1" style={{ gridColumn: "1 / -1", marginTop: 16 }}>
             <div
               style={{
                 border: "1px solid #dfe7f3",
@@ -9771,7 +9778,7 @@ return (
 
           {/* top-site-units-block-v1 */}
           <div style={{ gridColumn: "1 / -1", marginTop: 12 }}>
-            <SectionCard title={t("site_units_title", lang)}>
+            <SectionCard place="job:1 units" title={t("site_units_title", lang)}>
               <SiteUnitsAtLocation
                 customerName={customerName}
                 siteName={siteName}
@@ -9783,7 +9790,7 @@ return (
           </div>
 
 {/* top-equipment-details-block-v1 */}
-          <div style={{ gridColumn: "1 / -1", marginTop: 12 }}>
+          <div data-place="job:1" style={{ gridColumn: "1 / -1", marginTop: 12 }}>
             <div
               style={{
                 border: "1px solid #dfe7f3",
@@ -9851,7 +9858,7 @@ return (
             </div>
           </div>
 
-      <SectionCard
+      <SectionCard place="job:1"
           title={t("npr_title", lang)}
           id="nameplate-reader"
           right={<PillButton text={t("btn_choose_photo", lang)} onClick={() => fileInputRef.current?.click()} />}
@@ -9880,7 +9887,7 @@ return (
           gap: 12,
         }}
       >
-        <SectionCard title={t("symptom_packs_title", lang)} right={<Badge text={translateSymptomPackLabel(selectedPack.label, lang)} />}>
+        <SectionCard place="job:2" title={t("symptom_packs_title", lang)} right={<Badge text={translateSymptomPackLabel(selectedPack.label, lang)} />}>
           <SymptomPacks
             packs={SYMPTOM_PACKS.map((p) => ({ id: p.id, label: translateSymptomPackLabel(p.label, lang) }))}
             selectedPackId={selectedPackId}
@@ -9891,7 +9898,7 @@ return (
         </div>
 
           {/* top-complaint-evidence-block-v1 */}
-          <div style={{ gridColumn: "1 / -1", marginTop: 12 }}>
+          <div data-place="job:2" style={{ gridColumn: "1 / -1", marginTop: 12 }}>
             <div
               style={{
                 border: "1px solid #dfe7f3",
@@ -9981,7 +9988,7 @@ return (
 
 
           {/* top-evidence-quick-entry-v1 */}
-          <div style={{ gridColumn: "1 / -1", marginTop: 10 }}>
+          <div data-place="job:2" style={{ gridColumn: "1 / -1", marginTop: 10 }}>
             <div
               style={{
                 border: "1px solid #dfe7f3",
@@ -10058,7 +10065,7 @@ return (
           </div>
 
 {/* restore-error-code-top-section-v1 */}
-          <div id="error-codes" style={{ gridColumn: "1 / -1", marginTop: 12, scrollMarginTop: 64 }}>
+          <div id="error-codes" data-place="job:2 tools" style={{ gridColumn: "1 / -1", marginTop: 12, scrollMarginTop: 64 }}>
             <div
               style={{
                 border: "1px solid #e5e5e5",
@@ -10135,7 +10142,7 @@ return (
           </div>
 
           {/* circuit-awareness-v1 */}
-          <div style={{ gridColumn: "1 / -1", marginTop: 12 }}>
+          <div data-place="job:3" style={{ gridColumn: "1 / -1", marginTop: 12 }}>
             <div
               style={{
                 border: "1px solid #e5e5e5",
@@ -10630,7 +10637,7 @@ return (
                 </button>
 
           {/* step-wrappers-page-reflow-v1-step-2 */}
-          <div style={{ gridColumn: "1 / -1", marginTop: 16 }}>
+          <div data-place="job:2" style={{ gridColumn: "1 / -1", marginTop: 16 }}>
             <div
               style={{
                 border: "1px solid #dfe7f3",
@@ -10653,7 +10660,7 @@ return (
           </div>
 
 {/* smart-readings-parser-v1 */}
-          <div style={{ gridColumn: "1 / -1", marginTop: 12 }}>
+          <div data-place="job:2" style={{ gridColumn: "1 / -1", marginTop: 12 }}>
             <div
               style={{
                 border: "1px solid #e5e5e5",
@@ -10882,7 +10889,7 @@ return (
             />
 
           {/* core-field-dictation-v1-symptom */}
-          <div style={{ marginTop: 8, display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <div data-place="job:2" style={{ marginTop: 8, display: "flex", gap: 10, flexWrap: "wrap" }}>
             <button
               type="button"
               onClick={startSymptomDictation}
@@ -10936,7 +10943,7 @@ return (
 
 
           {/* symptom-dictation-v1 */}
-          <div style={{ marginTop: 8, display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <div data-place="job:2" style={{ marginTop: 8, display: "flex", gap: 10, flexWrap: "wrap" }}>
             <button
               type="button"
               onClick={startSymptomDictation}
@@ -11184,7 +11191,7 @@ return (
       </div>
 
       <div style={{ marginTop: 10 }}>
-        <SectionCard
+        <SectionCard place="job:5"
           title={t("service_report_gen_title", lang)}
           right={<PillButton text={t("btn_open_printable_report", lang)} onClick={openPrintableReport} />}
         >
@@ -11277,7 +11284,7 @@ return (
 
         </div>
 
-<SectionCard title={t("service_event_photos_title", lang)}>
+<SectionCard place="job:5" title={t("service_event_photos_title", lang)}>
     <ServiceEventPhotos
       photoUrls={serviceEventPhotoUrls}
       busy={serviceEventPhotoBusy}
@@ -11290,7 +11297,7 @@ return (
   </SectionCard>
 </div>
 
-<SectionCard title={t("case_outcome_title", lang)}>
+<SectionCard place="job:5" title={t("case_outcome_title", lang)}>
     {editingServiceEventId ? (
       <div style={{ marginTop: 10 }}>
         <span
@@ -11555,7 +11562,7 @@ return (
       </div>
 
       <div style={{ marginTop: 10 }}>
-        <SectionCard
+        <SectionCard place="job:3"
           title={t("emai_title", lang)}
           right={<Badge text={t("emai_prior_matches_badge", lang).replace("{count}", String(equipmentMemory.relatedCount))} />}
         >
@@ -11636,7 +11643,7 @@ return (
         </SectionCard>
       </div>
 
-        <SectionCard title={t("real_flowchart_title", lang)}>
+        <SectionCard place="job:3" title={t("real_flowchart_title", lang)}>
           <RealFlowchartEngine
             node={currentFlowNode}
             onPass={() => advanceFlow("PASS")}
@@ -11656,7 +11663,7 @@ return (
           gap: 12,
         }}
       >
-        <SectionCard title={t("manuals_parts_title", lang)}>
+        <SectionCard place="job:4" title={t("manuals_parts_title", lang)}>
           <ManualsPartsResults error={mpErr} manualsParts={manualsParts} />
         </SectionCard>
 
@@ -11668,7 +11675,7 @@ return (
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
             <DiagnosisSummaryAndCauses parsed={parsed} />
 
-<SectionCard
+<SectionCard place="job:4"
   title={t("repair_guidance_title", lang)}
   right={
     <div style={{ display: "flex", gap: 8 }}>
@@ -11688,26 +11695,26 @@ return (
   <RepairGuidancePanel items={repairGuidance} mode={repairGuidanceMode} />
 </SectionCard>
 
-<SectionCard title={t("recommended_measurements_title", lang)}>
+<SectionCard place="job:2" title={t("recommended_measurements_title", lang)}>
   <RecommendedMeasurementsPanel items={measurementCoaching} />
 </SectionCard>
 
-<SectionCard title={t("error_code_guidance_title", lang)}>
+<SectionCard place="job:2" title={t("error_code_guidance_title", lang)}>
   <ErrorCodeGuidancePanel guidance={errorCodeGuidance} />
 </SectionCard>
 
-                    <SectionCard title={t("card_title_advanced_ai_output", lang)}>
+                    <SectionCard place="job:3" title={t("card_title_advanced_ai_output", lang)}>
                       <AdvancedAiOutput rawResult={rawResult} />
                     </SectionCard>
             </div>
           ) : (
-            <SectionCard title={t("card_title_advanced_ai_output", lang)}>
+            <SectionCard place="job:3" title={t("card_title_advanced_ai_output", lang)}>
               <AdvancedAiOutput rawResult={rawResult} />
             </SectionCard>
           )}
       </div>
 
-      <SectionCard title={t("card_title_admin_work_tools", lang)}>
+      <SectionCard place="more" id="admin-tools" title={t("card_title_admin_work_tools", lang)}>
         <AdminWorkTools />
       </SectionCard>
 </div>

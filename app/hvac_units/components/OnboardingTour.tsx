@@ -123,8 +123,7 @@ export function OnboardingTour({ onComplete }: Props) {
         // Scroll to anchor if present
         const next = getTourSteps(lang)[step + 1];
         if (next.anchor) {
-          const el = document.getElementById(next.anchor);
-          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+          window.dispatchEvent(new CustomEvent("mhvacr:goto", { detail: { id: next.anchor } }));
         }
       }, 150);
     } else {

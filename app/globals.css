@@ -227,3 +227,7 @@ img, video { max-width: 100%; height: auto; }
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+
+/* Tab layout (see hvac_units/components/TabShell.tsx): hidden sections stay
+   mounted so nothing typed in is lost. */
+[data-tab-hidden] { display: none !important; }
