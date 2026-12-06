@@ -7382,7 +7382,7 @@ if (needsCompanyOnboarding) {
 
 return (
   <JobIdentityProvider value={{ manufacturer, model, symptom, observations }}>
-  <div key={lang} style={{ paddingTop: 98 }}>
+  <div key={lang} className="mhvacr-top" style={{ paddingTop: 98 }}>
     <NavMenu currentPath="/hvac_units" />
     <OnboardingTour />
     <TrialBanner />

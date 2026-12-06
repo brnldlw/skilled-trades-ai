@@ -231,3 +231,7 @@ img, video { max-width: 100%; height: auto; }
 /* Tab layout (see hvac_units/components/TabShell.tsx): hidden sections stay
    mounted so nothing typed in is lost. */
 [data-tab-hidden] { display: none !important; }
+
+/* Only the Job tab shows the 1-5 step bar under the header; other tabs
+   don't need the extra 46px reserved for it. */
+html[data-mhvacr-tab]:not([data-mhvacr-tab="job"]) .mhvacr-top { padding-top: 52px !important; }
