@@ -85,6 +85,8 @@ export function NavMenu({ currentPath = "" }: NavMenuProps) {
   const [open, setOpen] = useState(false);
   const [userEmail, setUserEmail] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
+  const [deleteStep, setDeleteStep] = useState<0 | 1 | 2>(0); // 0 hidden, 1 confirm, 2 working
+  const [deleteError, setDeleteError] = useState("");
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -127,6 +129,23 @@ export function NavMenu({ currentPath = "" }: NavMenuProps) {
     if (!supabase) return;
     await supabase.auth.signOut();
     window.location.href = "/auth";
+  }
+
+  async function handleDeleteAccount() {
+    setDeleteStep(2);
+    setDeleteError("");
+    try {
+      const res = await fetch("/api/account/delete", { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) throw new Error(data.error || "Delete failed.");
+      const supabase = createClient();
+      if (supabase) await supabase.auth.signOut().catch(() => null);
+      try { localStorage.clear(); } catch {}
+      window.location.href = "/auth";
+    } catch (e: any) {
+      setDeleteError(e?.message || "Delete failed.");
+      setDeleteStep(1);
+    }
   }
 
   function handleNavClick(e: React.MouseEvent<HTMLAnchorElement>, href: string) {
@@ -258,6 +277,39 @@ export function NavMenu({ currentPath = "" }: NavMenuProps) {
           >
             {t("btn_sign_out", lang)}
           </button>
+          {deleteStep === 0 ? (
+            <button
+              onClick={() => setDeleteStep(1)}
+              style={{ width: "100%", marginTop: 8, padding: "6px 0", border: "none", background: "transparent", color: "rgba(255,255,255,0.3)", fontSize: 11, cursor: "pointer", fontFamily: "inherit", textDecoration: "underline" }}
+            >
+              {lang === "es" ? "Eliminar cuenta" : "Delete account"}
+            </button>
+          ) : (
+            <div style={{ marginTop: 10, padding: 12, borderRadius: 8, background: "rgba(220,38,38,0.12)", border: "1px solid rgba(220,38,38,0.4)" }}>
+              <div style={{ color: "#fecaca", fontSize: 12, lineHeight: 1.5, marginBottom: 10 }}>
+                {lang === "es"
+                  ? "Esto elimina tu cuenta y cancela tu suscripción de forma permanente. No se puede deshacer."
+                  : "This permanently deletes your account and cancels your subscription. It can't be undone."}
+              </div>
+              {deleteError && <div style={{ color: "#fca5a5", fontSize: 11, marginBottom: 8 }}>{deleteError}</div>}
+              <div style={{ display: "flex", gap: 8 }}>
+                <button
+                  onClick={() => { setDeleteStep(0); setDeleteError(""); }}
+                  disabled={deleteStep === 2}
+                  style={{ flex: 1, padding: "8px 0", borderRadius: 6, border: "1px solid rgba(255,255,255,0.2)", background: "transparent", color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}
+                >
+                  {lang === "es" ? "Cancelar" : "Cancel"}
+                </button>
+                <button
+                  onClick={handleDeleteAccount}
+                  disabled={deleteStep === 2}
+                  style={{ flex: 1, padding: "8px 0", borderRadius: 6, border: "none", background: "#dc2626", color: "#fff", fontSize: 12, fontWeight: 800, cursor: "pointer", fontFamily: "inherit" }}
+                >
+                  {deleteStep === 2 ? "…" : (lang === "es" ? "Eliminar" : "Delete forever")}
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </>

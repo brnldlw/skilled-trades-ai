@@ -46,15 +46,9 @@ export default function AuthPage() {
         if (data?.user) {
           await fetch("/api/onboarding/create-company", {
             method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ userId: data.user.id, email: cleanEmail, companyName: companyName.trim() || `${fullName.trim()}'s Account` }),
+            body: JSON.stringify({ userId: data.user.id, firstName: fullName.trim().split(" ")[0], companyName: companyName.trim() || `${fullName.trim()}'s Account` }),
           }).catch(() => null);
         }
-        // Fire welcome email (non-blocking)
-        fetch("/api/email/welcome", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: cleanEmail, firstName: fullName.split(" ")[0] }),
-        }).catch(() => null);
 
         setMsg("Account created! You can now sign in.");
         setMode("login");
