@@ -36,6 +36,19 @@ export async function POST(req: Request) {
       },
       { onConflict: "id", ignoreDuplicates: true }
     );
+    // The signup trigger creates a bare free profile, so also grant the trial to
+    // profiles that have never had a trial or a subscription.
+    await supabase.from("profiles")
+      .update({
+        override_tier: "solo",
+        override_expires_at: trialExpiry,
+        override_note: "14-day free trial — auto-granted on signup",
+        subscription_status: "trial",
+      })
+      .eq("id", user.id)
+      .eq("subscription_tier", "free")
+      .is("override_tier", null)
+      .is("stripe_subscription_id", null);
 
     const { data: existing } = await supabase
       .from("company_memberships").select("id, status")

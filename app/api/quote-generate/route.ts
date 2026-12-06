@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { consumeAiQuota } from "../../lib/aiQuota";
 
 export const runtime = "nodejs";
 
@@ -102,6 +103,8 @@ export async function POST(req: NextRequest) {
   try {
     const user = await getAuthedUser();
     if (!user) return NextResponse.json({ error: "Not logged in" }, { status: 401 });
+    const overQuota = await consumeAiQuota(user.id);
+    if (overQuota) return overQuota;
 
     const body = await req.json();
     const { survey, unitId, lang } = body;
