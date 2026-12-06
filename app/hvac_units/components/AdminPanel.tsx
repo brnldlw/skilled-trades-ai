@@ -3,8 +3,6 @@
 import React, { useState, useEffect } from "react";
 import {
   adminListUsers,
-  adminSetOverride,
-  adminRevokeOverride,
   getEffectiveTier,
   type UserProfile,
   type SubscriptionTier,
