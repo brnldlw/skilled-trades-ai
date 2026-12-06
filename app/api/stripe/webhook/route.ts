@@ -5,19 +5,31 @@ export const runtime = "nodejs";
 
 // Map Stripe price IDs to internal tiers
 // YOU MUST UPDATE THESE after creating products in Stripe
-const PRICE_TO_TIER: Record<string, string> = {
-  // Monthly prices - replace with your actual Stripe price IDs
-  "price_solo_monthly":     "solo",
-  "price_shop5_monthly":    "shop_5",
-  "price_shop10_monthly":   "shop_10",
-  // Annual prices
-  "price_solo_annual":      "solo",
-  "price_shop5_annual":     "shop_5",
-  "price_shop10_annual":    "shop_10",
-  // Estimator add-ons (env var price IDs)
-  [process.env.STRIPE_PRICE_ESTIMATOR_MONTHLY_20 || "price_estimator_monthly_20"]: "estimator_monthly_20",
-  [process.env.STRIPE_PRICE_ESTIMATOR_MONTHLY_UNLIMITED || "price_estimator_monthly_unlimited"]: "estimator_monthly_unlimited",
-};
+const PRICE_TO_TIER: Record<string, string> = {};
+for (const [envName, tier] of [
+  ["STRIPE_PRICE_SOLO_MONTHLY", "solo"],
+  ["STRIPE_PRICE_SOLO_ANNUAL", "solo"],
+  ["STRIPE_PRICE_SHOP5_MONTHLY", "shop_5"],
+  ["STRIPE_PRICE_SHOP5_ANNUAL", "shop_5"],
+  ["STRIPE_PRICE_SHOP10_MONTHLY", "shop_10"],
+  ["STRIPE_PRICE_SHOP10_ANNUAL", "shop_10"],
+  ["STRIPE_PRICE_ESTIMATOR_MONTHLY_20", "estimator_monthly_20"],
+  ["STRIPE_PRICE_ESTIMATOR_MONTHLY_UNLIMITED", "estimator_monthly_unlimited"],
+] as const) {
+  const id = process.env[envName];
+  if (id) PRICE_TO_TIER[id] = tier;
+}
+
+function tierForPrice(priceId: string | undefined): string {
+  const tier = priceId ? PRICE_TO_TIER[priceId] : undefined;
+  if (!tier) console.error("Stripe webhook: unmapped price ID", priceId, "— defaulting to solo");
+  return tier || "solo";
+}
+
+// Newer Stripe API versions moved current_period_end onto the subscription item.
+function periodEndOf(sub: any): number | null {
+  return sub?.current_period_end ?? sub?.items?.data?.[0]?.current_period_end ?? null;
+}
 
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -113,32 +125,32 @@ export async function POST(req: NextRequest) {
           const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
           const subscription = await stripe.subscriptions.retrieve(session.subscription);
           const priceId = subscription.items.data[0]?.price?.id;
-          const tier = PRICE_TO_TIER[priceId] || "solo";
+          const tier = tierForPrice(priceId);
           const isEstimatorTier = tier.startsWith("estimator_");
 
-          // Link Stripe customer to Supabase user via email
+          // Link Stripe customer to the user who started checkout (metadata),
+          // falling back to email for older sessions.
           const supabase = getSupabaseAdmin();
-          const { data: profiles } = await supabase
-            .from("profiles")
-            .select("id")
-            .eq("email", session.customer_details?.email)
-            .limit(1);
+          const metaUserId = session.metadata?.user_id;
+          const { data: profiles } = metaUserId
+            ? await supabase.from("profiles").select("id").eq("id", metaUserId).limit(1)
+            : await supabase.from("profiles").select("id").eq("email", session.customer_details?.email).limit(1);
 
           if (profiles && profiles.length > 0) {
             const updateData = isEstimatorTier ? {
               stripe_customer_id: session.customer,
               estimator_tier: tier.replace("estimator_", ""),
               estimator_subscription_id: session.subscription,
-              estimator_period_end: subscription.current_period_end
-                ? new Date(subscription.current_period_end * 1000).toISOString()
+              estimator_period_end: periodEndOf(subscription)
+                ? new Date(periodEndOf(subscription)! * 1000).toISOString()
                 : null,
             } : {
               stripe_customer_id: session.customer,
               subscription_tier: tier,
               subscription_status: "active",
               stripe_subscription_id: session.subscription,
-              current_period_end: subscription.current_period_end
-                ? new Date(subscription.current_period_end * 1000).toISOString()
+              current_period_end: periodEndOf(subscription)
+                ? new Date(periodEndOf(subscription)! * 1000).toISOString()
                 : null,
             };
             await supabase.from("profiles").update(updateData).eq("id", profiles[0].id);
@@ -150,13 +162,13 @@ export async function POST(req: NextRequest) {
       case "customer.subscription.updated": {
         const sub = event.data.object;
         const priceId = sub.items.data[0]?.price?.id;
-        const tier = PRICE_TO_TIER[priceId] || "solo";
+        const tier = tierForPrice(priceId);
         await updateUserSubscription(
           sub.customer,
           tier,
           sub.status === "active" ? "active" : sub.status,
           sub.id,
-          sub.current_period_end,
+          periodEndOf(sub),
           tier.startsWith("estimator_")
         );
         break;

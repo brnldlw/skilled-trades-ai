@@ -54,29 +54,31 @@ export async function POST(req: NextRequest) {
       priceId = PRICES[plan as keyof typeof PRICES];
       mode = plan === "estimator_single" ? "payment" : "subscription";
     } else {
-      const priceKey = `${plan.replace("_", "")}_${billing}` as keyof typeof PRICES;
+      const priceKey = `${String(plan).replace("_", "")}_${billing}` as keyof typeof PRICES;
       priceId = PRICES[priceKey];
+    }
+
+    if (!priceId || !priceId.startsWith("price_") || /^price_(solo|shop|estimator)_/.test(priceId)) {
+      console.error("Checkout: no real Stripe price configured for plan", plan, billing);
+      return NextResponse.json({ error: "That plan isn't available right now." }, { status: 400 });
     }
 
     const stripe = require("stripe")(stripeKey);
 
     const session = await stripe.checkout.sessions.create({
       mode,
-      payment_method_types: ["card"],
       customer_email: user.email,
       line_items: [{ price: priceId, quantity: 1 }],
       success_url: `${process.env.NEXT_PUBLIC_APP_URL}/hvac_units?checkout=success`,
-      cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/pricing?checkout=cancelled`,
+      cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/checkout?checkout=cancelled`,
       metadata: {
         user_id: user.id,
         plan,
         billing,
       },
       allow_promotion_codes: true,
-      subscription_data: {
-        trial_period_days: 0,
-        metadata: { user_id: user.id },
-      },
+      // subscription_data is rejected by Stripe in one-time "payment" mode.
+      ...(mode === "subscription" ? { subscription_data: { metadata: { user_id: user.id } } } : {}),
     });
 
     return NextResponse.json({ url: session.url });

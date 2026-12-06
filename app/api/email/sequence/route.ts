@@ -8,13 +8,17 @@ export const runtime = "nodejs";
 // It finds users who signed up 2, 5, or 12 days ago and sends them emails
 // Secure it with a secret key so only your cron can call it
 
+// Vercel Cron calls this with GET and "Authorization: Bearer <CRON_SECRET>".
+export async function GET(req: NextRequest) {
+  return POST(req);
+}
+
 export async function POST(req: NextRequest) {
   try {
-    // Verify secret to prevent unauthorized calls
     const authHeader = req.headers.get("authorization");
-    const secret = process.env.EMAIL_SEQUENCE_SECRET;
+    const secret = process.env.CRON_SECRET || process.env.EMAIL_SEQUENCE_SECRET;
 
-    if (secret && authHeader !== `Bearer ${secret}`) {
+    if (!secret || authHeader !== `Bearer ${secret}`) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 

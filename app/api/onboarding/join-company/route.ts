@@ -1,95 +1,67 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { getSupabaseAdmin, getSessionUser } from "../../../lib/supabase/admin";
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const joinCode = String(body?.joinCode || "").trim().toUpperCase();
-    const userId = String(body?.userId || "").trim();
-    const email = String(body?.email || "").trim();
+    const user = await getSessionUser();
+    if (!user) return NextResponse.json({ ok: false, error: "Not logged in." }, { status: 401 });
 
-    if (!joinCode || joinCode.length !== 6) {
+    const body = await req.json().catch(() => ({}));
+    const joinCode = String(body?.joinCode || "").trim().toUpperCase();
+    if (!/^[A-Z0-9]{6}$/.test(joinCode)) {
       return NextResponse.json({ ok: false, error: "Invalid join code." }, { status: 400 });
     }
-    if (!userId) {
-      return NextResponse.json({ ok: false, error: "User ID required." }, { status: 400 });
+
+    const supabase = getSupabaseAdmin();
+    const { data: company } = await supabase
+      .from("companies").select("id, display_name").eq("join_code", joinCode).maybeSingle();
+    if (!company) {
+      return NextResponse.json(
+        { ok: false, error: "Join code not found. Double-check the code with your manager." },
+        { status: 404 }
+      );
     }
 
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!
+    // Trial only for users who don't have a profile yet — never touch a paid one.
+    const trialExpiry = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString();
+    await supabase.from("profiles").upsert(
+      {
+        id: user.id,
+        email: user.email ?? null,
+        override_tier: "solo",
+        override_expires_at: trialExpiry,
+        override_note: "14-day free trial — auto-granted on signup",
+        subscription_tier: "free",
+        subscription_status: "trial",
+      },
+      { onConflict: "id", ignoreDuplicates: true }
     );
 
-    // Find company by join code
-    const { data: company, error: findError } = await supabase
-      .from("companies")
-      .select("id, display_name, join_code")
-      .eq("join_code", joinCode)
-      .single();
-
-    if (findError || !company) {
-      return NextResponse.json({
-        ok: false,
-        error: "Join code not found. Double-check the code with your manager."
-      }, { status: 404 });
-    }
-
-    // Set up profile with 14-day trial
-    const trialExpiry = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString();
-    await supabase.from("profiles").upsert({
-      id: userId,
-      email: email || null,
-      override_tier: "solo",
-      override_expires_at: trialExpiry,
-      override_note: "14-day free trial — auto-granted on signup",
-      subscription_tier: "free",
-      subscription_status: "trial",
-    }, { onConflict: "id" });
-
-    // Check if already a member
     const { data: existing } = await supabase
-      .from("company_memberships")
-      .select("id")
-      .eq("user_id", userId)
-      .eq("company_id", company.id)
-      .single();
+      .from("company_memberships").select("id, status")
+      .eq("user_id", user.id).eq("company_id", company.id).maybeSingle();
 
     if (existing) {
-      // Already a member - just update status to active
-      await supabase
-        .from("company_memberships")
-        .update({ status: "active" })
-        .eq("user_id", userId)
-        .eq("company_id", company.id);
+      // Don't let someone a manager removed rejoin themselves with an old code.
+      if (existing.status !== "active") {
+        return NextResponse.json(
+          { ok: false, error: "Your access to this company was removed. Ask your manager to re-add you." },
+          { status: 403 }
+        );
+      }
     } else {
-      // Add as tech member
-      const { error: memberError } = await supabase
-        .from("company_memberships")
-        .insert({
-          user_id: userId,
-          company_id: company.id,
-          role: "tech",
-          status: "active",
-        });
-
+      const { error: memberError } = await supabase.from("company_memberships").insert({
+        user_id: user.id, company_id: company.id, role: "tech", status: "active",
+      });
       if (memberError) {
-        return NextResponse.json({
-          ok: false,
-          error: `Failed to join company: ${memberError.message}`
-        }, { status: 500 });
+        console.error("join-company insert error:", memberError.message);
+        return NextResponse.json({ ok: false, error: "Failed to join company." }, { status: 500 });
       }
     }
 
-    return NextResponse.json({
-      ok: true,
-      company: {
-        id: company.id,
-        display_name: company.display_name,
-      },
-    });
-
+    return NextResponse.json({ ok: true, company: { id: company.id, display_name: company.display_name } });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Unknown error";
-    return NextResponse.json({ ok: false, error: message }, { status: 500 });
+    console.error("join-company error:", err);
+    return NextResponse.json({ ok: false, error: "Something went wrong." }, { status: 500 });
   }
 }

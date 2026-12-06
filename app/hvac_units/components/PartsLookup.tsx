@@ -129,7 +129,7 @@ function SupplyHouseFinder() {
     );
   }
 
-  function useZip() {
+  function searchByZip() {
     if (!zip.trim()) return;
     setLocationStr(zip.trim());
     setMode("done");
@@ -184,10 +184,10 @@ function SupplyHouseFinder() {
 
           <div style={{ display: "flex", gap: 8 }}>
             <input value={zip} onChange={e => setZip(e.target.value.replace(/\D/g, "").slice(0, 5))}
-              onKeyDown={e => e.key === "Enter" && useZip()}
+              onKeyDown={e => e.key === "Enter" && searchByZip()}
               placeholder={t("pl_zip_placeholder", lang)}
               style={{ flex: 1, padding: "10px 12px", border: "1px solid #e2e8f0", borderRadius: 8, fontSize: 14, fontFamily: "inherit", background: "#fff" }} />
-            <button onClick={useZip} disabled={zip.length < 5}
+            <button onClick={searchByZip} disabled={zip.length < 5}
               style={{ padding: "10px 16px", background: zip.length >= 5 ? "#2563eb" : "#e2e8f0", color: zip.length >= 5 ? "#fff" : "#94a3b8", border: "none", borderRadius: 8, fontWeight: 700, fontSize: 14, cursor: zip.length >= 5 ? "pointer" : "not-allowed", fontFamily: "inherit" }}>
               {t("btn_search", lang)}
             </button>
