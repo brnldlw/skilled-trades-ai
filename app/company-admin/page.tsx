@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { NavMenu } from "../components/NavMenu";
+import { WebOnly } from "../lib/nativeShell";
 
 type Member = {
   user_id: string;
@@ -192,7 +193,7 @@ export default function CompanyAdminPage() {
                 💡 Individual subscriptions
               </div>
               <div style={{ fontSize: 12, color: "#92400e", lineHeight: 1.6 }}>
-                Techs who leave your company keep their own subscription and service history. Any tech can also subscribe individually at $19/mo — independent of the company account. If a tech leaves, remove them here and their access to shared company data is revoked immediately.
+                Techs who leave your company keep their own subscription and service history. <WebOnly>Any tech can also subscribe individually at $19/mo — independent of the company account. </WebOnly>If a tech leaves, remove them here and their access to shared company data is revoked immediately.
               </div>
             </div>
           </>

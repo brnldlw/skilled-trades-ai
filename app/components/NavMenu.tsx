@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { useNativeShell } from "../lib/nativeShell";
 import { createClient } from "../lib/supabase/client";
 import { useLang } from "./LanguageContext";
 import { t } from "../lib/translations";
@@ -9,7 +10,7 @@ type NavMenuProps = {
   currentPath?: string;
 };
 
-function getNavSections(lang: import("../lib/translations").Language) {
+function getNavSections(lang: import("../lib/translations").Language, native = false) {
   const tt = (key: import("../lib/translations").TranslationKey) => t(key, lang);
   return [
   {
@@ -68,7 +69,7 @@ function getNavSections(lang: import("../lib/translations").Language) {
     items: [
       { label: tt("nav_pm_forms"), href: "/hvac_units#pm-forms", icon: "📋" },
       { label: tt("nav_estimator"), href: "/hvac_units#estimator", icon: "💰" },
-      { label: `${tt("nav_expert")} 🔜`, href: "/hvac_units#expert-hotline", icon: "📞" },
+      ...(native ? [] : [{ label: `${tt("nav_expert")} 🔜`, href: "/hvac_units#expert-hotline", icon: "📞" }]),
       { label: tt("nav_refrigerant_log"), href: "/hvac_units#refrigerant-log", icon: "🧪" },
       { label: tt("nav_customer_report"), href: "/hvac_units#customer-report", icon: "📄" },
       { label: tt("nav_callback_checklist"), href: "/hvac_units#callback-checklist", icon: "✅" },
@@ -85,6 +86,7 @@ export function NavMenu({ currentPath = "" }: NavMenuProps) {
   const [open, setOpen] = useState(false);
   const [userEmail, setUserEmail] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
+  const native = useNativeShell();
   const [deleteStep, setDeleteStep] = useState<0 | 1 | 2>(0); // 0 hidden, 1 confirm, 2 working
   const [deleteError, setDeleteError] = useState("");
   const menuRef = useRef<HTMLDivElement>(null);
@@ -237,7 +239,7 @@ export function NavMenu({ currentPath = "" }: NavMenuProps) {
         </div>
 
         <div style={{ padding: "8px 8px 4px", flex: 1, overflowY: "auto" }}>
-          {getNavSections(lang).map((section) => (
+          {getNavSections(lang, native).map((section) => (
             <div key={section.heading} style={{ marginBottom: 4 }}>
               <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", color: "rgba(255,255,255,0.35)", textTransform: "uppercase" as const, padding: "8px 10px 4px" }}>
                 {section.heading}

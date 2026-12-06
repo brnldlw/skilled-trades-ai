@@ -116,7 +116,7 @@ import { StepProgressBar } from "./components/StepProgressBar";
 import { OnboardingTour } from "./components/OnboardingTour";
 import { useLang, type Language } from "../components/LanguageContext";
 import { t, type TranslationKey } from "../lib/translations";
-import { useNativeShell } from "../lib/nativeShell";
+import { useNativeShell, WebOnly } from "../lib/nativeShell";
 
 // ── View As Banner (admin impersonation) ─────────────────────
 function ViewAsBanner() {
@@ -210,7 +210,9 @@ function TrialBanner() {
               : (es ? `Prueba gratuita — ${daysLeft} ${dayWord} restantes` : `Free trial — ${daysLeft} ${dayWord} remaining`)}
           </div>
           <div style={{ fontSize: 11, color: "#64748b", marginTop: 1 }}>
-            {isLastDay
+            {native
+              ? (es ? "Acceso completo durante tu prueba." : "Full access during your trial.")
+              : isLastDay
               ? (es ? "Suscríbete para mantener acceso completo." : "Subscribe to keep full access to all features.")
               : (es ? "Acceso completo — sin tarjeta. Suscríbete cuando quieras." : "Full access — no card needed. Subscribe anytime.")}
           </div>
@@ -9093,6 +9095,7 @@ return (
       </div>
 
       {/* expert-hotline-v1 */}
+      <WebOnly>
       <div style={{ marginTop: 10 }}>
         <SectionCard title={t("card_title_expert_hotline", lang)} id="expert-hotline">
           <SmallHint>
@@ -9103,6 +9106,7 @@ return (
           </div>
         </SectionCard>
       </div>
+      </WebOnly>
 
 {/* repair-decision-panel-v2 */}
       <div style={{ marginTop: 10 }}>

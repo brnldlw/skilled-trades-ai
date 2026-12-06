@@ -3,11 +3,13 @@
 
 import { useState } from "react";
 import { createClient } from "../lib/supabase/client";
+import { useNativeShell } from "../lib/nativeShell";
 
 type Mode = "login" | "signup";
 
 export default function AuthPage() {
   const supabase = createClient();
+  const native = useNativeShell();
   const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -182,7 +184,7 @@ export default function AuthPage() {
 
         {mode === "signup" && (
           <div style={{ marginTop: 20, display: "flex", flexDirection: "column", gap: 6 }}>
-            {["Free tier — no credit card needed", "AI diagnosis + PT charts included free", "Upgrade anytime from $19/mo"].map(f => (
+            {["Free tier — no credit card needed", "AI diagnosis + PT charts included free", ...(native ? [] : ["Upgrade anytime from $19/mo"])].map(f => (
               <div key={f} style={{ fontSize: 12, color: "#475569", display: "flex", alignItems: "center", gap: 6 }}>
                 <span style={{ color: "#f97316" }}>✓</span><span>{f}</span>
               </div>

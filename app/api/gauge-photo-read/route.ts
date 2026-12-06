@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
   try {
     const user = await getAuthedUser();
     if (!user) return NextResponse.json({ error: "Not logged in" }, { status: 401 });
-    const overQuota = await consumeAiQuota(user.id);
+    const overQuota = await consumeAiQuota(user.id, "helper");
     if (overQuota) return overQuota;
 
     const body = await req.json();

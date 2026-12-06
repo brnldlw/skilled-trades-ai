@@ -47,7 +47,15 @@
           "backgroundColor": "#0f1f3d"
         }
       ],
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Used to attach existing photos of equipment, nameplates and job sites to your service records.",
+          "cameraPermission": "Used to photograph equipment nameplates, gauges, wiring and job site conditions for AI-assisted diagnostics.",
+          "microphonePermission": "Used for voice dictation and to record audio when capturing job walkthrough videos."
+        }
+      ]
     ]
   }
 }
