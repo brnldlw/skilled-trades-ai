@@ -1,3 +1,4 @@
+import { replyText } from "@/app/lib/aiModels";
 import { NextRequest, NextResponse } from "next/server";
 import { t, type Language } from "../../lib/translations";
 import { createServerClient } from "@supabase/ssr";
@@ -247,7 +248,7 @@ Write only the summary paragraph. No headers, no bullets, no preamble.${langInst
 
       if (response.ok) {
         const data = await response.json();
-        aiSummary = data?.content?.[0]?.text || "";
+        aiSummary = replyText(data);
       }
     }
 

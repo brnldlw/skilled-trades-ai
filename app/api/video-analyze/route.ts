@@ -1,4 +1,4 @@
-import { CLAUDE_MODEL } from "@/app/lib/aiModels";
+import { CLAUDE_MODEL, replyText } from "@/app/lib/aiModels";
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
@@ -122,7 +122,7 @@ Return [] if the video shows no notable obstacles. Return only the JSON array, n
     }
 
     const data = await res.json();
-    const text = data.content?.[0]?.text || "[]";
+    const text = replyText(data) || "[]";
 
     let findings = [];
     try {

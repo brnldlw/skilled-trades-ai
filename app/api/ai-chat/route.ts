@@ -1,4 +1,4 @@
-import { CLAUDE_MODEL } from "@/app/lib/aiModels";
+import { CLAUDE_MODEL, replyText } from "@/app/lib/aiModels";
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
@@ -246,9 +246,10 @@ export async function POST(req: NextRequest) {
     }
 
     const data = await response.json();
-    const assistantText = data?.content?.[0]?.type === "text" ? data.content[0].text : "";
+    const assistantText = replyText(data);
 
     if (!assistantText) {
+      console.error("[ai-chat] empty reply", { model: data?.model, stop_reason: data?.stop_reason, blocks: (data?.content || []).map((b: any) => b?.type) });
       return NextResponse.json({ error: "No response from Claude." }, { status: 500 });
     }
 
