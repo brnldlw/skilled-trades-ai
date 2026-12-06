@@ -1,3 +1,4 @@
+import { CLAUDE_MODEL } from "@/app/lib/aiModels";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
@@ -116,7 +117,7 @@ async function autoMapWithVision(
       "anthropic-version": "2023-06-01",
     },
     body: JSON.stringify({
-      model: "claude-sonnet-4-5",
+      model: CLAUDE_MODEL,
       max_tokens: 3000,
       messages: [{
         role: "user",
@@ -174,7 +175,7 @@ async function getFieldLabels(base64Pdf: string): Promise<string[]> {
       "anthropic-version": "2023-06-01",
     },
     body: JSON.stringify({
-      model: "claude-sonnet-4-5",
+      model: CLAUDE_MODEL,
       max_tokens: 2000,
       messages: [{
         role: "user",
