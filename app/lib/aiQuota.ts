@@ -23,9 +23,18 @@ export async function consumeAiQuota(userId: string, kind: AiUsageKind = "query"
     const supabase = getSupabaseAdmin();
     const { data: profile } = await supabase
       .from("profiles")
-      .select("id, subscription_tier, override_tier, override_expires_at")
+      .select("id, subscription_tier, override_tier, override_expires_at, ai_consent_at")
       .eq("id", userId)
       .maybeSingle();
+
+    // Apple 5.1.2(i): nothing goes to Anthropic/OpenAI until the user agrees.
+    if (!profile || !(profile as { ai_consent_at?: string | null }).ai_consent_at) {
+      const message = "AI features are off. Allow AI data sharing to use them (menu > AI data sharing).";
+      return NextResponse.json(
+        { ok: false, error: message, result: message, code: "ai_consent_required" },
+        { status: 403 }
+      );
+    }
 
     const tier = getEffectiveTier((profile as UserProfile) || { id: userId, subscription_tier: "free" });
     const tierLimit = (TIER_LIMITS[tier] || TIER_LIMITS.solo).ai_queries_per_day;
