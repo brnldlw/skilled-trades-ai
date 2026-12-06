@@ -56,6 +56,12 @@
           "microphonePermission": "Used for voice dictation and to record audio when capturing job walkthrough videos."
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "f3b886db-e8e2-42ef-a0b0-8aeeedcb9ed3"
+      }
+    },
+    "owner": "brnldlw"
   }
 }
