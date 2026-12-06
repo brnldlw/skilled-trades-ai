@@ -168,30 +168,6 @@ export async function adminListUsers(): Promise<UserProfile[]> {
   return (data || []) as UserProfile[];
 }
 
-// ─── Admin: set override for a user ──────────────────────────
-export async function adminSetOverride(
-  userId: string,
-  tier: SubscriptionTier | null,
-  expiresAt: string | null,
-  note: string | null
-): Promise<void> {
-  const supabase = createClient();
-  const { error } = await supabase
-    .from("profiles")
-    .update({
-      override_tier: tier,
-      override_expires_at: expiresAt,
-      override_note: note,
-    })
-    .eq("id", userId);
-  if (error) throw error;
-}
-
-// ─── Admin: revoke override ───────────────────────────────────
-export async function adminRevokeOverride(userId: string): Promise<void> {
-  return adminSetOverride(userId, null, null, null);
-}
-
 // ─── Estimator access check ───────────────────────────────────
 export function getEstimatorAccess(profile: any): EstimatorAccess {
   const tier: EstimatorTier = profile?.estimator_tier || "none";
