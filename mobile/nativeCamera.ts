@@ -1,4 +1,4 @@
-import { Alert, Linking } from "react-native";
+import { Alert, Linking, Platform } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 
@@ -79,10 +79,14 @@ async function shrink(asset: ImagePicker.ImagePickerAsset, index: number): Promi
 }
 
 async function runPicker(source: "camera" | "library", multiple: boolean): Promise<DeliveredImage[]> {
+  // Android's system photo picker needs no permission (and Play rejects apps that
+  // ask for broad photo access without needing it), so only ask on iOS / for camera.
   const perm =
     source === "camera"
       ? await ImagePicker.requestCameraPermissionsAsync()
-      : await ImagePicker.requestMediaLibraryPermissionsAsync();
+      : Platform.OS === "android"
+        ? { granted: true }
+        : await ImagePicker.requestMediaLibraryPermissionsAsync();
 
   if (!perm.granted) {
     Alert.alert(
