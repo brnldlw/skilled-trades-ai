@@ -17,6 +17,7 @@
 /* replace-old-loaded-unit-banner-v1 */
 "use client";
 
+import { ReportAiButton } from "../components/ReportAiButton";
 import { createClient as createSupabaseClient } from "../lib/supabase/client";
 
 import { buildErrorCodeGuidance } from "./lib/errorCodeGuidance";
@@ -8887,6 +8888,7 @@ return (
                   {photoResult}
                 </pre>
               ) : null}
+              {photoResult ? <div style={{ marginTop: 6 }}><ReportAiButton content={photoResult} feature="photo-diagnose" /></div> : null}
             </div>
           ) : (
             <SmallHint>

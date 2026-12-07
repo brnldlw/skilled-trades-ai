@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ReportAiButton } from "../../components/ReportAiButton";
 import { SmallHint } from "./SmallHint";
 import { formatRawOutput } from "../lib/textHelpers";
 import { useLang } from "../../components/LanguageContext";
@@ -45,6 +46,7 @@ export function AdvancedAiOutput({ rawResult }: { rawResult: string }) {
           >
             {formatRawOutput(rawResult || t("no_results_yet", lang))}
           </div>
+          {rawResult ? <div style={{ marginTop: 6 }}><ReportAiButton content={rawResult} feature="hvac-diagnose" /></div> : null}
         </div>
       ) : (
         <SmallHint style={{ marginTop: 12 }}>
