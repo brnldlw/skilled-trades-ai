@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useLang } from "../../components/LanguageContext";
 import { t } from "../../lib/translations";
+import { ReportAiButton } from "../../components/ReportAiButton";
 
 // ─── Types ────────────────────────────────────────────────────
 type ChatMessage = {
@@ -178,6 +179,11 @@ function Bubble({ msg }: { msg: ChatMessage }) {
         }}>
           {formatTime(msg.timestamp)}
         </div>
+        {!isUser && (
+          <div style={{ marginTop: 4 }}>
+            <ReportAiButton content={msg.content} dark />
+          </div>
+        )}
       </div>
     </div>
   );

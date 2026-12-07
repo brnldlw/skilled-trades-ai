@@ -15,7 +15,7 @@ import { useLang } from "./LanguageContext";
 
 export const OPEN_AI_CONSENT_EVENT = "mhvacr:open-ai-consent";
 const DISMISSED_KEY = "mhvacr_ai_consent_dismissed";
-const PUBLIC_PATHS = ["/", "/auth", "/privacy", "/terms", "/checkout"];
+const PUBLIC_PATHS = ["/", "/auth", "/privacy", "/terms", "/checkout", "/delete-account"];
 
 const copy = {
   en: {
